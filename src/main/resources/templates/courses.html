@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Courses | EduManage</title>
+</head>
+<body data-nav="courses" class="dash-page">
+<div class="d-flex min-vh-100">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="flex-grow-1 d-flex flex-column min-w-0">
+        <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+        <main class="dash-main flex-grow-1">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h1 class="h3 mb-0 text-light">Courses</h1>
+                <a class="btn btn-primary" th:href="@{/add-course}">
+                    <i class="bi bi-plus-lg me-1"></i> Add Course
+                </a>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div class="card p-3 mb-4">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-8">
+                        <input id="courseSearch" class="form-control bg-dark text-light border-secondary"
+                               type="search" placeholder="Search by code or course name" aria-label="Search courses">
+                    </div>
+                    <div class="col-md-4">
+                        <select id="statusFilter" class="form-select bg-dark text-light border-secondary" aria-label="Status filter">
+                            <option value="ALL">All statuses</option>
+                            <option value="ACTIVE">Active</option>
+                            <option value="INACTIVE">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card p-3">
+                <div class="table-responsive">
+                    <table id="coursesTable" class="table table-dark table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Course Name</th>
+                            <th>Duration</th>
+                            <th>Fee</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="course : ${courses}" th:attr="data-status=${course.active ? 'ACTIVE' : 'INACTIVE'}">
+                            <td class="fw-semibold" th:text="${course.courseCode}">BCA101</td>
+                            <td th:text="${course.courseName}">Programming in Java</td>
+                            <td th:text="${course.duration != null ? course.duration : '-'}">6 Months</td>
+                            <td th:text="${course.fee != null ? '₹' + #numbers.formatDecimal(course.fee, 1, 'COMMA', 2, 'POINT') : '-'}">₹15,000.00</td>
+                            <td>
+                                <span th:if="${course.active}" class="badge bg-success">Active</span>
+                                <span th:unless="${course.active}" class="badge bg-secondary">Inactive</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-info me-1"
+                                   th:href="@{/courses/view/{id}(id=${course.id})}">View</a>
+                                <a class="btn btn-sm btn-outline-warning me-1"
+                                   th:href="@{/courses/edit/{id}(id=${course.id})}">Edit</a>
+                                <form th:action="@{/courses/delete/{id}(id=${course.id})}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete this course?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        <th:block th:if="${courses == null or #lists.isEmpty(courses)}">
+                            <tr data-status="ACTIVE">
+                                <td class="fw-semibold">CSE101</td>
+                                <td>Programming in C</td>
+                                <td>1 Semester</td>
+                                <td>₹12,000.00</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                                <td class="text-end text-nowrap">
+                                    <a class="btn btn-sm btn-outline-info me-1" href="#">View</a>
+                                    <a class="btn btn-sm btn-outline-warning me-1" href="#">Edit</a>
+                                </td>
+                            </tr>
+                            <tr data-status="ACTIVE">
+                                <td class="fw-semibold">BCA101</td>
+                                <td>Programming in Java</td>
+                                <td>1 Semester</td>
+                                <td>₹15,000.00</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                                <td class="text-end text-nowrap">
+                                    <a class="btn btn-sm btn-outline-info me-1" href="#">View</a>
+                                    <a class="btn btn-sm btn-outline-warning me-1" href="#">Edit</a>
+                                </td>
+                            </tr>
+                        </th:block>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<style>
+    body.dash-page {
+        background-color: #0e1522 !important;
+        color: #e6ebf4 !important;
+    }
+    .dash-main {
+        width: 100%;
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 28px 32px;
+    }
+    .dash-page .card {
+        background-color: #151f31 !important;
+        border: 1px solid #26344d !important;
+        color: #e6ebf4 !important;
+        border-radius: 10px;
+    }
+    body.sb-sidenav-toggled #sidebar-wrapper {
+        display: none !important;
+    }
+</style>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const searchInput = document.getElementById('courseSearch');
+        const statusFilter = document.getElementById('statusFilter');
+        const rows = document.querySelectorAll('#coursesTable tbody tr');
+
+        function filterRows() {
+            const query = (searchInput?.value || '').trim().toLowerCase();
+            const status = statusFilter?.value || 'ALL';
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const rowStatus = row.getAttribute('data-status') || 'ALL';
+                const matchesQuery = !query || text.includes(query);
+                const matchesStatus = status === 'ALL' || rowStatus === status;
+                row.style.display = (matchesQuery && matchesStatus) ? '' : 'none';
+            });
+        }
+
+        searchInput?.addEventListener('input', filterRows);
+        statusFilter?.addEventListener('change', filterRows);
+    });
+</script>
+</body>
+</html>
