@@ -20,6 +20,11 @@
                 </a>
             </div>
 
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
             <div class="card p-4">
                 <form th:action="@{/courses/save}" th:object="${course}" method="post" novalidate>
                     <div class="row g-3">
@@ -84,28 +89,6 @@
         <footer th:replace="~{fragments/layout :: footer}"></footer>
     </div>
 </div>
-
-<style>
-    body.dash-page {
-        background-color: #0e1522 !important;
-        color: #e6ebf4 !important;
-    }
-    .dash-main {
-        width: 100%;
-        max-width: 1160px;
-        margin: 0 auto;
-        padding: 28px 32px;
-    }
-    .dash-page .card {
-        background-color: #151f31 !important;
-        border: 1px solid #26344d !important;
-        color: #e6ebf4 !important;
-        border-radius: 10px;
-    }
-    body.sb-sidenav-toggled #sidebar-wrapper {
-        display: none !important;
-    }
-</style>
 
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>

@@ -15,13 +15,18 @@
         <main class="dash-main flex-grow-1">
             <div class="d-flex align-items-center justify-content-between mb-4">
                 <h1 class="h3 mb-0 text-light">Courses</h1>
-                <a class="btn btn-primary" th:href="@{/add-course}">
+                <a class="btn btn-primary" th:href="@{/courses/new}">
                     <i class="bi bi-plus-lg me-1"></i> Add Course
                 </a>
             </div>
 
             <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
                 <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${errorMessage}"></span>
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
 
@@ -76,30 +81,11 @@
                             </td>
                         </tr>
 
-                        <th:block th:if="${courses == null or #lists.isEmpty(courses)}">
-                            <tr data-status="ACTIVE">
-                                <td class="fw-semibold">CSE101</td>
-                                <td>Programming in C</td>
-                                <td>1 Semester</td>
-                                <td>₹12,000.00</td>
-                                <td><span class="badge bg-success">Active</span></td>
-                                <td class="text-end text-nowrap">
-                                    <a class="btn btn-sm btn-outline-info me-1" href="#">View</a>
-                                    <a class="btn btn-sm btn-outline-warning me-1" href="#">Edit</a>
-                                </td>
-                            </tr>
-                            <tr data-status="ACTIVE">
-                                <td class="fw-semibold">BCA101</td>
-                                <td>Programming in Java</td>
-                                <td>1 Semester</td>
-                                <td>₹15,000.00</td>
-                                <td><span class="badge bg-success">Active</span></td>
-                                <td class="text-end text-nowrap">
-                                    <a class="btn btn-sm btn-outline-info me-1" href="#">View</a>
-                                    <a class="btn btn-sm btn-outline-warning me-1" href="#">Edit</a>
-                                </td>
-                            </tr>
-                        </th:block>
+                        <tr th:if="${courses == null or #lists.isEmpty(courses)}">
+                            <td colspan="6" class="text-center text-secondary py-4">
+                                No courses found. Click <strong>Add Course</strong> to create one.
+                            </td>
+                        </tr>
                         </tbody>
                     </table>
                 </div>
@@ -110,34 +96,12 @@
     </div>
 </div>
 
-<style>
-    body.dash-page {
-        background-color: #0e1522 !important;
-        color: #e6ebf4 !important;
-    }
-    .dash-main {
-        width: 100%;
-        max-width: 1160px;
-        margin: 0 auto;
-        padding: 28px 32px;
-    }
-    .dash-page .card {
-        background-color: #151f31 !important;
-        border: 1px solid #26344d !important;
-        color: #e6ebf4 !important;
-        border-radius: 10px;
-    }
-    body.sb-sidenav-toggled #sidebar-wrapper {
-        display: none !important;
-    }
-</style>
-
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const searchInput = document.getElementById('courseSearch');
         const statusFilter = document.getElementById('statusFilter');
-        const rows = document.querySelectorAll('#coursesTable tbody tr');
+        const rows = document.querySelectorAll('#coursesTable tbody tr[data-status]');
 
         function filterRows() {
             const query = (searchInput?.value || '').trim().toLowerCase();

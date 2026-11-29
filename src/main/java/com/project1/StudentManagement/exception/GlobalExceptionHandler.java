@@ -29,7 +29,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR    )
     public String genericExceptionHandler(Exception ex){
-        log.warn("CSRF validation failed" , ex.getMessage());
+        log.warn("Something went Wrong" , ex.getMessage());
         return "500";
     }
 }
