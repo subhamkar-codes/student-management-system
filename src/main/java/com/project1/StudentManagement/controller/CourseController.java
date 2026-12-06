@@ -1,7 +1,6 @@
 package com.project1.StudentManagement.controller;
 
 import com.project1.StudentManagement.dto.CourseDTO;
-import com.project1.StudentManagement.model.Courses;
 import com.project1.StudentManagement.service.CourseService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -69,16 +68,8 @@ public class CourseController {
     @GetMapping("/edit/{id}")
     public String showEditCourse(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
         try {
-            Courses course = courseService.getCourseById(id);
-            CourseDTO dto = new CourseDTO();
-            dto.setCourseCode(course.getCourseCode());
-            dto.setCourseName(course.getCourseName());
-            dto.setDuration(course.getDuration());
-            dto.setFee(course.getFee());
-            dto.setDescription(course.getDescription());
-            dto.setActive(course.isActive());
-
-            model.addAttribute("course", dto);
+            CourseDTO courseDTO = courseService.getCourseById(id);
+            model.addAttribute("course", courseDTO);
             model.addAttribute("courseId", id);
             return "edit-course";
         } catch (IllegalArgumentException ex) {
