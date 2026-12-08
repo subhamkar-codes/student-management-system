@@ -1,6 +1,5 @@
 package com.project1.StudentManagement.exception;
 
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -15,21 +14,17 @@ public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-
     @ExceptionHandler(CsrfException.class)
     public String csrfExceptionHandler(CsrfException ex, RedirectAttributes redirectAttributes) {
-        log.warn("CSRF validation failed" , ex.getMessage());
-        redirectAttributes.addFlashAttribute("message" , "Session Expired ,  Please login again");
+        log.warn("CSRF validation failed: {}", ex.getMessage(), ex);
+        redirectAttributes.addFlashAttribute("message", "Session expired, please login again.");
         return "redirect:/login";
     }
 
-
-
-
     @ExceptionHandler(Exception.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR    )
-    public String genericExceptionHandler(Exception ex){
-        log.warn("Something went Wrong" , ex.getMessage());
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public String genericExceptionHandler(Exception ex) {
+        log.error("Something went wrong: {}", ex.getMessage(), ex);
         return "500";
     }
 }

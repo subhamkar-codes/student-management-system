@@ -30,22 +30,38 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
 
+            <!-- Server-side Search & Status Filter -->
             <div class="card p-3 mb-4">
-                <div class="row g-2 align-items-center">
-                    <div class="col-md-8">
-                        <input id="courseSearch" class="form-control bg-dark text-light border-secondary"
-                               type="search" placeholder="Search by code or course name" aria-label="Search courses">
+                <form th:action="@{/courses}" method="get" class="row g-2 align-items-center">
+                    <div class="col-md-6">
+                        <input id="courseSearch"
+                               name="keyword"
+                               class="form-control bg-dark text-light border-secondary"
+                               type="search"
+                               placeholder="Search by code or course name"
+                               aria-label="Search courses"
+                               th:value="${keyword}">
                     </div>
-                    <div class="col-md-4">
-                        <select id="statusFilter" class="form-select bg-dark text-light border-secondary" aria-label="Status filter">
-                            <option value="ALL">All statuses</option>
-                            <option value="ACTIVE">Active</option>
-                            <option value="INACTIVE">Inactive</option>
+                    <div class="col-md-3">
+                        <select id="statusFilter"
+                                name="status"
+                                class="form-select bg-dark text-light border-secondary"
+                                aria-label="Status filter">
+                            <option value="all" th:selected="${status == null or status == 'all'}">All statuses</option>
+                            <option value="active" th:selected="${status == 'active'}">Active</option>
+                            <option value="inactive" th:selected="${status == 'inactive'}">Inactive</option>
                         </select>
                     </div>
-                </div>
+                    <input type="hidden" name="size" th:value="${pageSize != null ? pageSize : 10}">
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary w-100">Filter</button>
+                        <a th:href="@{/courses(size=${pageSize != null ? pageSize : 10})}"
+                           class="btn btn-outline-secondary">Reset</a>
+                    </div>
+                </form>
             </div>
 
+            <!-- Courses Table -->
             <div class="card p-3">
                 <div class="table-responsive">
                     <table id="coursesTable" class="table table-dark table-hover align-middle mb-0">
@@ -60,7 +76,7 @@
                         </tr>
                         </thead>
                         <tbody>
-                        <tr th:each="course : ${courses}" th:attr="data-status=${course.active ? 'ACTIVE' : 'INACTIVE'}">
+                        <tr th:each="course : ${courses}">
                             <td class="fw-semibold" th:text="${course.courseCode}">BCA101</td>
                             <td th:text="${course.courseName}">Programming in Java</td>
                             <td th:text="${course.duration != null ? course.duration : '-'}">6 Months</td>
@@ -76,6 +92,8 @@
                                    th:href="@{/courses/edit/{id}(id=${course.id})}">Edit</a>
                                 <form th:action="@{/courses/delete/{id}(id=${course.id})}" method="post" class="d-inline"
                                       onsubmit="return confirm('Delete this course?');">
+                                    <input type="hidden" th:if="${_csrf != null}"
+                                           th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                                 </form>
                             </td>
@@ -89,6 +107,38 @@
                         </tbody>
                     </table>
                 </div>
+
+                <!-- Pagination Controls -->
+                <div th:if="${totalPages != null and totalPages > 1}"
+                     class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top border-secondary">
+                    <small class="text-secondary">
+                        Showing page <strong th:text="${currentPage + 1}">1</strong> of
+                        <strong th:text="${totalPages}">1</strong>
+                        (<span th:text="${totalItems}">0</span> total courses)
+                    </small>
+
+                    <div class="btn-group">
+                        <a class="btn btn-sm btn-outline-light"
+                           th:classappend="${currentPage == 0} ? ' disabled'"
+                           th:href="@{/courses(page=${currentPage - 1}, size=${pageSize}, keyword=${keyword}, status=${status})}">
+                            Previous
+                        </a>
+
+                        <a th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                           class="btn btn-sm"
+                           th:classappend="${i == currentPage} ? ' btn-primary' : ' btn-outline-secondary'"
+                           th:text="${i + 1}"
+                           th:href="@{/courses(page=${i}, size=${pageSize}, keyword=${keyword}, status=${status})}">
+                            1
+                        </a>
+
+                        <a class="btn btn-sm btn-outline-light"
+                           th:classappend="${currentPage + 1 >= totalPages} ? ' disabled'"
+                           th:href="@{/courses(page=${currentPage + 1}, size=${pageSize}, keyword=${keyword}, status=${status})}">
+                            Next
+                        </a>
+                    </div>
+                </div>
             </div>
         </main>
 
@@ -97,28 +147,5 @@
 </div>
 
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const searchInput = document.getElementById('courseSearch');
-        const statusFilter = document.getElementById('statusFilter');
-        const rows = document.querySelectorAll('#coursesTable tbody tr[data-status]');
-
-        function filterRows() {
-            const query = (searchInput?.value || '').trim().toLowerCase();
-            const status = statusFilter?.value || 'ALL';
-
-            rows.forEach(row => {
-                const text = row.textContent.toLowerCase();
-                const rowStatus = row.getAttribute('data-status') || 'ALL';
-                const matchesQuery = !query || text.includes(query);
-                const matchesStatus = status === 'ALL' || rowStatus === status;
-                row.style.display = (matchesQuery && matchesStatus) ? '' : 'none';
-            });
-        }
-
-        searchInput?.addEventListener('input', filterRows);
-        statusFilter?.addEventListener('change', filterRows);
-    });
-</script>
 </body>
 </html>
