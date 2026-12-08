@@ -3,12 +3,12 @@
 <head th:replace="~{fragments/layout :: head}">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login | EduManage</title>
+    <title>Login | STUDENTS ASSEMBLY</title>
 </head>
 <body class="login-body d-flex align-items-center justify-content-center min-vh-100">
 <div class="card login-card" style="width: 100%; max-width: 420px;">
     <div class="login-header text-center text-white p-4">
-        <h2 class="mb-1 fw-bold"><i class="bi bi-mortarboard-fill me-2"></i>SMS</h2>
+        <h2 class="mb-1 fw-bold"><i class="bi bi-mortarboard-fill me-2"></i>STUDENTS ASSEMBLY</h2>
         <p class="mb-0 opacity-75">Student Management System</p>
     </div>
 
@@ -24,6 +24,9 @@
         </div>
 
         <form th:action="@{/login}" method="post">
+            <input type="hidden" th:if="${_csrf != null}"
+                   th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
             <div class="mb-4">
                 <label for="username" class="form-label text-light small fw-bold">USERNAME</label>
                 <div class="input-group">

@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head}">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Add Course | EduManage</title>
+    <title>Add Course | STUDENTS ASSEMBLY</title>
 </head>
 <body data-nav="courses" class="dash-page">
 <div class="d-flex min-vh-100">
@@ -27,6 +27,9 @@
 
             <div class="card p-4">
                 <form th:action="@{/courses/save}" th:object="${course}" method="post" novalidate>
+                    <input type="hidden" th:if="${_csrf != null}"
+                           th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label for="courseCode" class="form-label text-light">Course Code <span class="text-danger">*</span></label>
