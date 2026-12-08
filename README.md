@@ -1,4 +1,4 @@
-# EduManage: Student Management System
+# STUDENTS ASSEMBLY: Student Management System
 
 A Spring Boot and Thymeleaf web application for managing students, courses, and course enrollments. It features server-side search, status filtering, pagination, centralized exception handling, and structured logging.
 
@@ -18,7 +18,7 @@ A Spring Boot and Thymeleaf web application for managing students, courses, and 
 
 This is a learning project, built with three sources of help:
 
-- **My own work:** writing, wiring, testing, debugging and adapting the code to fit my Student Management System.
+- **My own work:** writing, wiring, testing, debugging and adapting the code to fit STUDENTS ASSEMBLY.
 - **YouTube tutorials:** following tutorials to learn core Spring Boot, Spring Data JPA, Spring Security and Thymeleaf concepts and patterns.
 - **AI assistance:** using AI tools for code review, refactoring ideas, debugging help, template drafts and documentation.
 
@@ -89,11 +89,3 @@ Logging is configured in `logback-spring.xml`: console output, daily rolling log
 
    ```bash
    ./mvnw spring-boot:run
-   ```
-
-## Roadmap
-
-- [ ] Complete `view-course.html` and `edit-course.html`
-- [ ] Sync `fee` in `applyNormalizedFields(...)` and verify CSRF on `POST` forms
-- [ ] Build out student and enrollment workflows
-- [ ] End-to-end testing
