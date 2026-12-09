@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Course Details | STUDENTS ASSEMBLY</title>
+</head>
+<body data-nav="courses" class="dash-page">
+<div class="d-flex min-vh-100">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="flex-grow-1 d-flex flex-column min-w-0">
+        <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+        <main class="dash-main flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                <div>
+                    <h1 class="h3 mb-1 text-light"
+                        th:text="${course != null ? course.courseName : 'Programming in Java'}">
+                        Programming in Java
+                    </h1>
+                    <p class="text-secondary small mb-0">Course overview, details, and quick actions.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-secondary" th:href="@{/courses}">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Courses
+                    </a>
+                    <a class="btn btn-warning"
+                       th:if="${course != null}"
+                       th:href="@{/courses/edit/{id}(id=${course.id})}">
+                        <i class="bi bi-pencil-square me-1"></i> Edit Course
+                    </a>
+                    <form th:if="${course != null}"
+                          th:action="@{/courses/delete/{id}(id=${course.id})}"
+                          method="post"
+                          class="d-inline"
+                          onsubmit="return confirm('Delete this course?');">
+                        <input type="hidden" th:if="${_csrf != null}"
+                               th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-trash me-1"></i> Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Course Information Card -->
+            <div class="card p-4 mb-4" th:if="${course != null}">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom border-secondary">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-primary fs-6" th:text="${course.courseCode}">BCA101</span>
+                        <span th:if="${course.active}" class="badge bg-success">Active</span>
+                        <span th:unless="${course.active}" class="badge bg-secondary">Inactive</span>
+                    </div>
+                    <div class="text-secondary small">
+                        Course ID: <strong class="text-light" th:text="${course.id}">1</strong>
+                    </div>
+                </div>
+
+                <dl class="row mb-0 g-3">
+                    <dt class="col-sm-3 text-secondary">Code</dt>
+                    <dd class="col-sm-9 text-light fw-semibold" th:text="${course.courseCode}">BCA101</dd>
+
+                    <dt class="col-sm-3 text-secondary">Duration</dt>
+                    <dd class="col-sm-9 text-light"
+                        th:text="${course.duration != null and !#strings.isEmpty(course.duration) ? course.duration : '-'}">
+                        6 Months
+                    </dd>
+
+                    <dt class="col-sm-3 text-secondary">Fee</dt>
+                    <dd class="col-sm-9 text-light"
+                        th:text="${course.fee != null ? '₹' + #numbers.formatDecimal(course.fee, 1, 'COMMA', 2, 'POINT') : '-'}">
+                        ₹15,000.00
+                    </dd>
+
+                    <!-- Optional extra fields: shown only if passed from controller/DTO -->
+                    <th:block th:if="${program != null}">
+                        <dt class="col-sm-3 text-secondary">Program</dt>
+                        <dd class="col-sm-9 text-light" th:text="${program}">BCA</dd>
+                    </th:block>
+
+                    <th:block th:if="${instructor != null}">
+                        <dt class="col-sm-3 text-secondary">Instructor</dt>
+                        <dd class="col-sm-9 text-light" th:text="${instructor}">Dr. S. Patra</dd>
+                    </th:block>
+
+                    <th:block th:if="${credits != null}">
+                        <dt class="col-sm-3 text-secondary">Credits</dt>
+                        <dd class="col-sm-9 text-light" th:text="${credits}">4</dd>
+                    </th:block>
+
+                    <th:block th:if="${seatsSummary != null}">
+                        <dt class="col-sm-3 text-secondary">Seats</dt>
+                        <dd class="col-sm-9 text-light" th:text="${seatsSummary}">48 of 60 filled</dd>
+                    </th:block>
+
+                    <dt class="col-sm-3 text-secondary">Description</dt>
+                    <dd class="col-sm-9 text-light" style="white-space: pre-line;"
+                        th:text="${course.description != null and !#strings.isEmpty(course.description) ? course.description : 'No description provided.'}">
+                        Core Java: syntax, methods, OOP and collections.
+                    </dd>
+                </dl>
+            </div>
+
+            <!-- Enrolled Students Card -->
+            <div class="card p-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <h2 class="h5 mb-0 text-light">Enrolled students</h2>
+                    <a class="btn btn-outline-secondary btn-sm"
+                       th:href="@{/enrolled-students(courseId=${course != null ? course.id : null})}">
+                        <span th:if="${enrolledCount != null}" th:text="'View all ' + ${enrolledCount}">View all</span>
+                        <span th:if="${enrolledCount == null}">View all</span>
+                    </a>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
