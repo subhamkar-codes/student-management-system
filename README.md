@@ -2,7 +2,7 @@
 
 A Spring Boot and Thymeleaf web application for managing students, courses, and course enrollments. It features server-side search, status filtering, pagination, centralized exception handling, and structured logging.
 
-> **Status: In progress (~65-70% complete).** The core backend layers, logging, exception handling and the courses list/search/pagination flow are in place. The remaining templates, CRUD polish and the student/enrollment modules are still being built.
+> **Status: ~75–80% complete.** The core backend layers, logging, exception handling, and both the Courses and Students CRUD/search/filter/pagination flows are in place and verified against MySQL. Course enrollments, enrollment listing with pagination, and the dashboard remain to be built.
 
 ## Table of Contents
 
@@ -10,6 +10,7 @@ A Spring Boot and Thymeleaf web application for managing students, courses, and 
 - [Project Progress](#project-progress)
 - [Tech Stack](#tech-stack)
 - [Courses Module Architecture](#courses-module-architecture)
+- [Students Module Architecture](#students-module-architecture)
 - [Logging Configuration](#logging-configuration)
 - [Getting Started](#getting-started)
 - [Roadmap](#roadmap)
@@ -24,19 +25,18 @@ This is a learning project, built with three sources of help:
 
 I treat tutorials and AI as learning aids. I read, run and debug everything I commit, and the project is shaped by my own requirements and decisions.
 
-## Project Progress
+## Project Progress (~75–80% Complete)
 
-**Completed or mostly done**
+**Completed**
 - Project setup, shared layout fragments (`fragments/layout.html`) and login/security integration
-- Courses backend (`CourseDTO`, `CourseRepository`, `CourseService`, `CourseServiceImpl`, `CourseController`) with course code normalization, duplicate checks, search, status filtering, pagination and quick-jump by code
+- **Courses module** end-to-end with MySQL persistence (CRUD, search, status filtering, pagination, quick-jump by code and templates)
+- **Students module** end-to-end with MySQL persistence (`Students`, `StudentDTO`, `StudentRepository`, `StudentService`, `StudentServiceImpl`, `StudentController`, and Thymeleaf templates `students.html`, `add-student.html`, `edit-student.html`, `view-student.html`) including keyword search, active/inactive status filtering, pagination, `registrationNumber`, and a 500-character `address` field
 - Centralized exception handling (`GlobalExceptionHandler`) and Logback logging (`logback-spring.xml`)
-- Courses list template (`courses.html`) with search, status filter and pagination
 
-**In progress**
-- Finishing the `view-course.html` and `edit-course.html` templates
-- Syncing `fee` explicitly in `CourseServiceImpl.applyNormalizedFields(...)`
-- Verifying CSRF tokens on `POST` forms (`logout`, `delete`)
-- Student and enrollment workflows, plus end-to-end testing
+**Remaining / Planned (~20–25%)**
+- Student course enrollment workflows (linking students and courses) and enrollment list with pagination
+- Dashboard overview page
+- Planned future refactor: splitting `studentName` into `firstName` and `lastName` across entity, DTO, repository queries and templates once core flows stay stable
 
 ## Tech Stack
 
@@ -72,11 +72,34 @@ The **Courses** module (`/courses`) follows a layered MVC design.
 | `POST` | `/courses/update/{id}` | Update a course |
 | `POST` | `/courses/delete/{id}` | Delete a course |
 
+## Students Module Architecture
+
+The **Students** module (`/students`) follows the same layered MVC design and persists to MySQL.
+
+| Layer | Class | Responsibility |
+| :--- | :--- | :--- |
+| **Entity & DTO** | `Students`, `StudentDTO` | Stores `id`, `studentName`, `registrationNumber`, `email`, `phone`, `program`, `semester`, `address` (up to 500 chars), `active` and `createdAt`, with bean validation on `StudentDTO`. |
+| **Repository** | `StudentRepository` | Spring Data JPA queries for keyword search, active/inactive filtering, pagination and uniqueness checks on `registrationNumber` and `email`. |
+| **Service** | `StudentService`, `StudentServiceImpl` | `@Transactional` business logic: normalizes `registrationNumber` (uppercase/trimmed) and `email` (lowercase/trimmed), blocks duplicates on create/update, maps via `ModelMapper` and logs with SLF4J. |
+| **Controller** | `StudentController` | Handles list, create, detail view, edit, update and delete routes with `@Valid`, `BindingResult` and flash messages. |
+
+**Routes**
+
+| Method | Path | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/students` | List with search, status filter and pagination |
+| `GET` | `/students/new` | New student form |
+| `POST` | `/students/save` | Create a student |
+| `GET` | `/students/view/{id}` | Student profile and details |
+| `GET` | `/students/view/by-reg` | Lookup student by registration number |
+| `GET` | `/students/edit/{id}` | Edit student form |
+| `POST` | `/students/update/{id}` | Update a student |
+| `POST` | `/students/delete/{id}` | Delete a student |
+
 **Views** (`src/main/resources/templates/`)
 - `fragments/layout.html`: shared head, sidebar, navbar, footer and scripts
-- `courses.html`: list with search, status filter, pagination and CRUD actions
-- `view-course.html`: single-course detail view *(next up)*
-- `edit-course.html`: edit form *(next up)*
+- `courses.html`, `add-course.html`, `view-course.html`, `edit-course.html`: Courses views
+- `students.html`, `add-student.html`, `view-student.html`, `edit-student.html`: Students views
 
 ## Logging Configuration
 
