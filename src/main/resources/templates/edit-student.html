@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Student | STUDENTS ASSEMBLY</title>
+</head>
+<body data-nav="students" class="dash-page">
+<div class="d-flex min-vh-100">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="flex-grow-1 d-flex flex-column min-w-0">
+        <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+        <main class="dash-main flex-grow-1">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h1 class="h3 mb-1 text-light">Edit Student</h1>
+                    <p class="text-secondary small mb-0">Update student details, academic program, or status.</p>
+                </div>
+                <a class="btn btn-outline-secondary" th:href="@{/students}">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Students
+                </a>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div class="card p-4">
+                <form th:action="@{/students/update/{id}(id=${student.id})}" th:object="${student}" method="post" novalidate>
+                    <input type="hidden" th:if="${_csrf != null}"
+                           th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <input type="hidden" th:field="*{id}" />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="studentName" class="form-label text-light">
+                                Student Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="studentName" th:field="*{studentName}"
+                                   class="form-control bg-dark text-light border-secondary"
+                                   placeholder="e.g. Subham Kar" required>
+                            <div class="text-danger small mt-1"
+                                 th:if="${#fields.hasErrors('studentName')}"
+                                 th:errors="*{studentName}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="registrationNumber" class="form-label text-light">
+                                Registration Number <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="registrationNumber" th:field="*{registrationNumber}"
+                                   class="form-control bg-dark text-light border-secondary"
+                                   placeholder="e.g. BCA2026001" required>
+                            <div class="text-danger small mt-1"
+                                 th:if="${#fields.hasErrors('registrationNumber')}"
+                                 th:errors="*{registrationNumber}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="email" class="form-label text-light">
+                                Email <span class="text-danger">*</span>
+                            </label>
+                            <input type="email" id="email" th:field="*{email}"
+                                   class="form-control bg-dark text-light border-secondary"
+                                   placeholder="e.g. student@example.edu" required>
+                            <div class="text-danger small mt-1"
+                                 th:if="${#fields.hasErrors('email')}"
+                                 th:errors="*{email}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label text-light">Phone</label>
+                            <input type="tel" id="phone" th:field="*{phone}"
+                                   class="form-control bg-dark text-light border-secondary"
+                                   placeholder="e.g. +91 98765 43210">
+                            <div class="text-danger small mt-1"
+                                 th:if="${#fields.hasErrors('phone')}"
+                                 th:errors="*{phone}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="program" class="form-label text-light">Program</label>
+                            <select id="program" th:field="*{program}"
+                                    class="form-select bg-dark text-light border-secondary">
+                                <option value="">-- Select Program --</option>
+                                <optgroup label="B.Tech">
+                                    <option value="B.Tech CSE">B.Tech CSE</option>
+                                    <option value="B.Tech IT">B.Tech IT</option>
+                                    <option value="B.Tech AI and ML">B.Tech AI and ML</option>
+                                    <option value="B.Tech Data Science">B.Tech Data Science</option>
+                                    <option value="B.Tech ECE">B.Tech ECE</option>
+                                    <option value="B.Tech EEE">B.Tech EEE</option>
+                                    <option value="B.Tech Mechanical">B.Tech Mechanical</option>
+                                    <option value="B.Tech Civil">B.Tech Civil</option>
+                                </optgroup>
+                                <optgroup label="Computer applications and IT">
+                                    <option value="BCA">BCA</option>
+                                    <option value="B.Sc IT">B.Sc IT</option>
+                                    <option value="MCA">MCA</option>
+                                    <option value="M.Tech CSE">M.Tech CSE</option>
+                                    <option value="Diploma in IT">Diploma in IT</option>
+                                </optgroup>
+                            </select>
+                            <div class="text-danger small mt-1"
+                                 th:if="${#fields.hasErrors('program')}"
+                                 th:errors="*{program}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="semester" class="form-label text-light">Semester</label>
+                            <input type="text" id="semester" th:field="*{semester}"
+                                   class="form-control bg-dark text-light border-secondary"
+                                   placeholder="e.g. Semester 1">
+                            <div class="text-danger small mt-1"
+                                 th:if="${#fields.hasErrors('semester')}"
+                                 th:errors="*{semester}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="address" class="form-label text-light">Address</label>
+                            <textarea id="address" th:field="*{address}" rows="3" maxlength="500"
+                                      class="form-control bg-dark text-light border-secondary"
+                                      placeholder="Enter student residential address (up to 500 characters)..."></textarea>
+                            <div class="text-danger small mt-1"
+                                 th:if="${#fields.hasErrors('address')}"
+                                 th:errors="*{address}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="active" th:field="*{active}">
+                                <label class="form-check-label text-light" for="active">Active Student</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a class="btn btn-outline-secondary" th:href="@{/students}">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i> Update Student
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

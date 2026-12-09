@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Profile | STUDENTS ASSEMBLY</title>
+</head>
+<body data-nav="students" class="dash-page">
+<div class="d-flex min-vh-100">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="flex-grow-1 d-flex flex-column min-w-0">
+        <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+        <main class="dash-main flex-grow-1">
+            <!-- Page Header -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                <div>
+                    <h1 class="h3 mb-1 text-light" th:text="${student.studentName}">Rohan Mishra</h1>
+                    <p class="text-secondary small mb-0">
+                        Registration No.: <strong class="text-light" th:text="${student.registrationNumber}">BCA2026001</strong>
+                    </p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-secondary" th:href="@{/students}">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Students
+                    </a>
+                    <a class="btn btn-warning" th:href="@{/students/edit/{id}(id=${student.id})}">
+                        <i class="bi bi-pencil-square me-1"></i> Edit Student
+                    </a>
+                    <form th:action="@{/students/delete/{id}(id=${student.id})}"
+                          method="post"
+                          class="d-inline"
+                          onsubmit="return confirm('Delete this student permanently?');">
+                        <input type="hidden" th:if="${_csrf != null}"
+                               th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-trash me-1"></i> Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Student Profile Details Card -->
+            <div class="card p-4 mb-4">
+                <h2 class="h5 text-light mb-3">Student Details</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="text-secondary small">Registration Number</div>
+                        <div class="text-light fw-semibold" th:text="${student.registrationNumber}">BCA2026001</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-secondary small">Status</div>
+                        <div>
+                            <span th:if="${student.active}" class="badge bg-success">Active</span>
+                            <span th:unless="${student.active}" class="badge bg-secondary">Inactive</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-secondary small">Email</div>
+                        <div class="text-light" th:text="${student.email}">rohan.mishra@example.edu</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-secondary small">Phone</div>
+                        <div class="text-light"
+                             th:text="${student.phone != null and !#strings.isEmpty(student.phone) ? student.phone : '-'}">
+                            +91 91234 56780
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-secondary small">Program</div>
+                        <div class="text-light"
+                             th:text="${student.program != null and !#strings.isEmpty(student.program) ? student.program : '-'}">
+                            B.Tech CSE
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-secondary small">Semester</div>
+                        <div class="text-light"
+                             th:text="${student.semester != null and !#strings.isEmpty(student.semester) ? student.semester : '-'}">
+                            Semester 1
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="text-secondary small">Address</div>
+                        <div class="text-light"
+                             th:text="${student.address != null and !#strings.isEmpty(student.address) ? student.address : '-'}">
+                            -
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enrolled Courses Placeholder (Ready for Future Enrollment Module) -->
+            <div class="card p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h2 class="h5 text-light mb-0">Enrolled Courses</h2>
+                    <span class="badge bg-dark border border-secondary text-secondary">Enrollment module upcoming</span>
+                </div>
+                <p class="text-secondary small mb-0">
+                    Course enrollment records for this student will appear here once the enrollment module is wired up.
+                </p>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

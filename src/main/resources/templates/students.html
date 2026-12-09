@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Students | STUDENTS ASSEMBLY</title>
+</head>
+<body data-nav="students" class="dash-page">
+<div class="d-flex min-vh-100">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="flex-grow-1 d-flex flex-column min-w-0">
+        <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+        <main class="dash-main flex-grow-1">
+            <!-- Page Header -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                <div>
+                    <h1 class="h3 mb-1 text-light">Students</h1>
+                    <p class="text-secondary small mb-0">Manage registered students, search records, and filter by status.</p>
+                </div>
+                <a class="btn btn-primary" th:href="@{/students/new}">
+                    <i class="bi bi-plus-lg me-1"></i> Add Student
+                </a>
+            </div>
+
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Search, Filter & Students Table Card -->
+            <div class="card p-4">
+                <form th:action="@{/students}" method="get" class="row g-2 align-items-center mb-4">
+                    <div class="col-md-6">
+                        <label for="keyword" class="visually-hidden">Search students</label>
+                        <input type="search"
+                               id="keyword"
+                               name="keyword"
+                               th:value="${keyword}"
+                               class="form-control bg-dark text-light border-secondary"
+                               placeholder="Search by name, reg. no., email, program, or semester">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="status" class="visually-hidden">Filter by status</label>
+                        <select id="status" name="status" class="form-select bg-dark text-light border-secondary">
+                            <option value="ALL" th:selected="${status == null or #strings.equalsIgnoreCase(status, 'ALL')}">All statuses</option>
+                            <option value="ACTIVE" th:selected="${#strings.equalsIgnoreCase(status, 'ACTIVE')}">Active</option>
+                            <option value="INACTIVE" th:selected="${#strings.equalsIgnoreCase(status, 'INACTIVE')}">Inactive</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-outline-light flex-grow-1">
+                            <i class="bi bi-funnel me-1"></i> Filter
+                        </button>
+                        <a th:href="@{/students}" class="btn btn-outline-secondary">
+                            Reset
+                        </a>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Reg. No.</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Program</th>
+                            <th>Semester</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="student : ${students}">
+                            <td class="fw-semibold" th:text="${student.registrationNumber}">BCA2026001</td>
+                            <td th:text="${student.studentName}">Ananya Das</td>
+                            <td th:text="${student.email}">ananya.das@example.edu</td>
+                            <td th:text="${student.program != null and !#strings.isEmpty(student.program) ? student.program : '-'}">BCA</td>
+                            <td th:text="${student.semester != null and !#strings.isEmpty(student.semester) ? student.semester : '-'}">Semester 1</td>
+                            <td>
+                                <span th:if="${student.active}" class="badge bg-success">Active</span>
+                                <span th:unless="${student.active}" class="badge bg-secondary">Inactive</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a class="btn btn-sm btn-outline-info"
+                                       th:href="@{/students/view/{id}(id=${student.id})}">
+                                        View
+                                    </a>
+                                    <a class="btn btn-sm btn-outline-warning"
+                                       th:href="@{/students/edit/{id}(id=${student.id})}">
+                                        Edit
+                                    </a>
+                                    <form th:action="@{/students/delete/{id}(id=${student.id})}"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Delete this student permanently?');">
+                                        <input type="hidden" th:if="${_csrf != null}"
+                                               th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(students)}">
+                            <td colspan="7" class="text-center text-secondary py-4">
+                                No students found matching your criteria.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Dynamic Server-Side Pagination -->
+                <nav th:if="${totalPages != null and totalPages > 1}"
+                     aria-label="Students pagination"
+                     class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 pt-3 border-top border-secondary">
+                    <div class="text-secondary small">
+                        Showing page <strong class="text-light" th:text="${currentPage + 1}">1</strong>
+                        of <strong class="text-light" th:text="${totalPages}">1</strong>
+                        (<span th:text="${totalItems}">0</span> total students)
+                    </div>
+
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                            <a class="page-link bg-dark text-light border-secondary"
+                               th:href="@{/students(page=${currentPage - 1}, size=${pageSize}, keyword=${keyword}, status=${status}, sortBy=${sortBy}, sortDir=${sortDir})}">
+                                Previous
+                            </a>
+                        </li>
+
+                        <li class="page-item"
+                            th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                            th:classappend="${i == currentPage} ? 'active'">
+                            <a class="page-link border-secondary"
+                               th:classappend="${i == currentPage} ? 'bg-primary text-white' : 'bg-dark text-light'"
+                               th:href="@{/students(page=${i}, size=${pageSize}, keyword=${keyword}, status=${status}, sortBy=${sortBy}, sortDir=${sortDir})}"
+                               th:text="${i + 1}">1</a>
+                        </li>
+
+                        <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                            <a class="page-link bg-dark text-light border-secondary"
+                               th:href="@{/students(page=${currentPage + 1}, size=${pageSize}, keyword=${keyword}, status=${status}, sortBy=${sortBy}, sortDir=${sortDir})}">
+                                Next
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
