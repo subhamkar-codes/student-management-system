@@ -1,6 +1,8 @@
 package com.project1.StudentManagement.controller;
 
 import com.project1.StudentManagement.dto.StudentDTO;
+import com.project1.StudentManagement.model.Enrollment;
+import com.project1.StudentManagement.service.EnrollmentService;
 import com.project1.StudentManagement.service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -13,14 +15,19 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/students")
 public class StudentController {
 
     private final StudentService studentService;
+    private final EnrollmentService enrollmentService;
 
-    public StudentController(StudentService studentService) {
+    public StudentController(StudentService studentService,
+                             EnrollmentService enrollmentService) {
         this.studentService = studentService;
+        this.enrollmentService = enrollmentService;
     }
 
     @GetMapping
@@ -94,7 +101,10 @@ public class StudentController {
                               RedirectAttributes redirectAttributes) {
         try {
             StudentDTO student = studentService.getStudentById(id);
+            List<Enrollment> enrolledCourses = enrollmentService.getEnrollmentsByStudentId(student.getId());
+
             model.addAttribute("student", student);
+            model.addAttribute("enrolledCourses", enrolledCourses);
             return "view-student";
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -108,7 +118,10 @@ public class StudentController {
                                                   RedirectAttributes redirectAttributes) {
         try {
             StudentDTO student = studentService.getStudentByRegistrationNumber(regNo);
+            List<Enrollment> enrolledCourses = enrollmentService.getEnrollmentsByStudentId(student.getId());
+
             model.addAttribute("student", student);
+            model.addAttribute("enrolledCourses", enrolledCourses);
             return "view-student";
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
