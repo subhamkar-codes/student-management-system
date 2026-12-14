@@ -117,7 +117,7 @@
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                     <h2 class="h5 mb-0 text-light">Enrolled students</h2>
                     <a class="btn btn-outline-secondary btn-sm"
-                       th:href="@{/enrolled-students(courseId=${course != null ? course.id : null})}">
+                       th:href="@{/enrollments(courseId=${course != null ? course.id : null})}">
                         <span th:if="${enrolledCount != null}" th:text="'View all ' + ${enrolledCount}">View all</span>
                         <span th:if="${enrolledCount == null}">View all</span>
                     </a>
