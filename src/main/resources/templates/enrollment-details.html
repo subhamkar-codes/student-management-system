@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Enrollment details | STUDENTS ASSEMBLY</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body data-nav="enrolled-students">
+<main>
+    <div class="head">
+        <h1>Enrollment details</h1>
+        <a class="btn ghost" th:href="@{/enrollments}">Back to list</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert error" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <dl>
+            <dt>Student</dt>
+            <dd>
+                <a th:if="${enrollment.studentId != null}"
+                   th:href="@{/students/{id}(id=${enrollment.studentId})}"
+                   th:text="${enrollment.studentName}">Ananya Das</a>
+                <span th:if="${enrollment.studentId == null}"
+                      th:text="${enrollment.studentName != null ? enrollment.studentName : '-'}">-</span>
+            </dd>
+
+            <dt>Program</dt>
+            <dd th:text="${enrollment.program != null ? enrollment.program : '-'}">BCA</dd>
+
+            <dt>Course</dt>
+            <dd>
+                <a th:if="${enrollment.courseId != null}"
+                   th:href="@{/courses/{id}(id=${enrollment.courseId})}"
+                   th:text="${enrollment.courseName}">BCA101 Programming in Java</a>
+                <span th:if="${enrollment.courseId == null}"
+                      th:text="${enrollment.courseName != null ? enrollment.courseName : '-'}">-</span>
+            </dd>
+
+            <dt>Term</dt>
+            <dd th:text="${enrollment.term != null && !#strings.isEmpty(enrollment.term) ? enrollment.term : '-'}">Autumn 2026</dd>
+
+            <dt>Enrolled on</dt>
+            <dd th:text="${enrollment.enrolledAt != null ? #temporals.format(enrollment.enrolledAt, 'dd MMM yyyy') : '-'}">04 Nov 2026</dd>
+
+            <dt>Status</dt>
+            <dd>
+                <span class="badge"
+                      th:classappend="${enrollment.status == 'Pending' or enrollment.status == 'WITHDRAWN'} ? ' warn' : ''"
+                      th:text="${enrollment.status}">ENROLLED</span>
+            </dd>
+
+            <dt>Grade</dt>
+            <dd th:text="${enrollment.grade != null && !#strings.isEmpty(enrollment.grade) ? enrollment.grade : 'In progress'}">In progress</dd>
+        </dl>
+    </div>
+
+    <form th:action="@{/enrollments/{id}/withdraw(id=${enrollment.id})}"
+          method="post"
+          onsubmit="return confirm('Withdraw this student from the course?');">
+        <button type="submit" class="btn danger">Withdraw student</button>
+    </form>
+</main>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
