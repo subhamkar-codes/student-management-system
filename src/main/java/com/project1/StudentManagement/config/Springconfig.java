@@ -1,6 +1,5 @@
 package com.project1.StudentManagement.config;
 
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -13,37 +12,37 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class Springconfig {
 
-        private static final String[] PUBLIC_PATH = {
-                "/login",
-                "/css/**",
-                "/images/**",
-                "/js/**",
-                "/error"
-        };
-        @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http){
-            http.authorizeHttpRequests(auth -> auth
-                    .requestMatchers(PUBLIC_PATH).permitAll()
-                    .anyRequest().authenticated()
-            )
-                    .formLogin(form -> form
-                            .loginPage("/login")
-                            .loginProcessingUrl("/login")
-                            .defaultSuccessUrl("/dashboard" , true)
-                            .permitAll()
-                    )
-                    .logout(logout -> logout
-                            .logoutSuccessUrl("/login?logout")
-                            .permitAll()
-                    );
+    private static final String[] PUBLIC_PATH = {
+            "/login",
+            "/register",
+            "/css/**",
+            "/images/**",
+            "/js/**",
+            "/error"
+    };
 
-                   return http.build();
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
+        http.authorizeHttpRequests(auth -> auth
+                        .requestMatchers(PUBLIC_PATH).permitAll()
+                        .anyRequest().authenticated()
+                )
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .defaultSuccessUrl("/dashboard", true)
+                        .permitAll()
+                )
+                .logout(logout -> logout
+                        .logoutSuccessUrl("/login?logout")
+                        .permitAll()
+                );
 
-
+        return http.build();
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder(){
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 }
