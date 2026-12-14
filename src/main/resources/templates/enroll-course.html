@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Enroll in a Course | STUDENTS ASSEMBLY</title>
+</head>
+<body data-nav="enrolled-students" class="dash-page">
+<div class="d-flex min-vh-100">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="flex-grow-1 d-flex flex-column min-w-0">
+        <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+        <main class="dash-main flex-grow-1 p-4">
+            <!-- Page Header -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                <div>
+                    <h1 class="h3 mb-1 text-light">Enroll in a Course</h1>
+                    <p class="text-secondary small mb-0">Assign an active student to a course and set enrollment status.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-secondary" th:href="@{/enrollments}">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Enrollments
+                    </a>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Enrollment Form Card -->
+            <div class="card bg-dark text-white border-secondary p-4">
+                <form th:action="@{/enrollments}" method="post" class="row g-3">
+                    <input type="hidden" th:if="${_csrf != null}"
+                           th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                    <div class="col-md-6">
+                        <label for="studentId" class="form-label text-light">Student <span class="text-danger">*</span></label>
+                        <select id="studentId" name="studentId" class="form-select bg-dark text-light border-secondary" required>
+                            <option value="">-- Select a student --</option>
+                            <option th:each="s : ${students}"
+                                    th:value="${s.id}"
+                                    th:selected="${selectedStudentId != null and selectedStudentId == s.id}"
+                                    th:text="${s.studentName + ' (' + s.registrationNumber + ')'}">
+                                Rohan Mishra (BCA2026001)
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="courseId" class="form-label text-light">Course <span class="text-danger">*</span></label>
+                        <select id="courseId" name="courseId" class="form-select bg-dark text-light border-secondary" required>
+                            <option value="">-- Select a course --</option>
+                            <option th:each="c : ${courses}"
+                                    th:value="${c.id}"
+                                    th:selected="${selectedCourseId != null and selectedCourseId == c.id}"
+                                    th:text="${c.courseCode + ' - ' + c.courseName}">
+                                BCA101 - Programming in Java
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="term" class="form-label text-light">Term / Semester</label>
+                        <input id="term"
+                               type="text"
+                               name="term"
+                               class="form-control bg-dark text-light border-secondary"
+                               placeholder="e.g. Semester 1 / Autumn 2026">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="status" class="form-label text-light">Status</label>
+                        <select id="status" name="status" class="form-select bg-dark text-light border-secondary">
+                            <option value="ENROLLED" selected>ENROLLED</option>
+                            <option value="Pending">Pending</option>
+                            <option value="WITHDRAWN">WITHDRAWN</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+                        <a class="btn btn-outline-secondary" th:href="@{/enrollments}">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i> Save Enrollment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
