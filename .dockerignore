@@ -1,0 +1,22 @@
+# Git
+.git/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Maven build output
+target/
+
+# Logs
+logs/
+*.log
+
+# Local configuration and secrets
+src/main/resources/application.properties
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
