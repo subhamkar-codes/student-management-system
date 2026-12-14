@@ -109,14 +109,50 @@
                 </div>
             </div>
 
-            <!-- Enrolled Courses Placeholder (Ready for Future Enrollment Module) -->
+            <!-- Enrolled Courses Card -->
             <div class="card p-4">
-                <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                     <h2 class="h5 text-light mb-0">Enrolled Courses</h2>
-                    <span class="badge bg-dark border border-secondary text-secondary">Enrollment module upcoming</span>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-primary" th:href="@{/enrollments/new}">
+                            <i class="bi bi-plus-circle me-1"></i> Enroll Course
+                        </a>
+                        <a class="btn btn-sm btn-outline-light"
+                           th:href="@{/enrollments/student/{id}(id=${student.id})}">
+                            Full View
+                        </a>
+                    </div>
                 </div>
-                <p class="text-secondary small mb-0">
-                    Course enrollment records for this student will appear here once the enrollment module is wired up.
+
+                <div class="table-responsive" th:if="${enrolledCourses != null and !#lists.isEmpty(enrolledCourses)}">
+                    <table class="table table-dark table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="enr : ${enrolledCourses}">
+                            <td th:text="${enr.course != null ? enr.course.courseName : '-'}">-</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${enr.status == 'WITHDRAWN'} ? 'bg-warning text-dark' : 'bg-success'"
+                                      th:text="${enr.status != null ? enr.status : 'ENROLLED'}">ENROLLED</span>
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-light"
+                                   th:href="@{/enrollments/{id}(id=${enr.id})}">Details</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="text-secondary small mb-0"
+                   th:if="${enrolledCourses == null or #lists.isEmpty(enrolledCourses)}">
+                    No courses enrolled yet for this student.
                 </p>
             </div>
         </main>
