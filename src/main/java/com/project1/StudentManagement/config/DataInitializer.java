@@ -15,7 +15,7 @@ public class DataInitializer {
     CommandLineRunner loadSampleData(
             UsersRepository usersRepository,
             PasswordEncoder passwordEncoder,
-            @Value("${app.seed.admin.enabled:true}") boolean enabled,
+            @Value("${app.seed.admin.enabled:false}") boolean enabled,
             @Value("${app.seed.admin.username:Admin}") String adminUsername,
             @Value("${app.seed.admin.password:}") String adminPassword) {
 
