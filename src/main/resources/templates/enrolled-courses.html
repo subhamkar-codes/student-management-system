@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Enrolled Courses | STUDENTS ASSEMBLY</title>
+</head>
+<body data-nav="enrolled-students" class="dash-page">
+<div class="d-flex min-vh-100">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="flex-grow-1 d-flex flex-column min-w-0">
+        <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+        <main class="dash-main flex-grow-1 p-4">
+            <!-- Page Header -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                <div>
+                    <h1 class="h3 mb-1 text-light">Enrolled Courses</h1>
+                    <p class="text-secondary small mb-0" th:if="${student != null}">
+                        <strong class="text-light" th:text="${student.studentName}">Rohan Mishra</strong>
+                        (<span th:text="${student.registrationNumber}">BCA2026001</span>)
+                        <span th:if="${student.program != null and !#strings.isEmpty(student.program)}"
+                              th:text="' — ' + ${student.program}"></span>
+                    </p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-secondary"
+                       th:if="${student != null}"
+                       th:href="@{/students/view/{id}(id=${student.id})}">
+                        <i class="bi bi-arrow-left me-1"></i> Student Profile
+                    </a>
+                    <a class="btn btn-primary" th:href="@{/enrollments/new}">
+                        <i class="bi bi-plus-circle me-1"></i> Enroll in a Course
+                    </a>
+                    <a class="btn btn-outline-light" th:href="@{/enrollments}">
+                        All Enrollments
+                    </a>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Enrollments Table Card -->
+            <div class="card bg-dark text-white border-secondary p-3">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Code</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="e : ${enrollments}">
+                            <td th:text="${e.course != null ? e.course.courseName : '-'}">-</td>
+                            <td th:text="${e.course != null ? e.course.courseCode : '-'}">-</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${e.status == 'WITHDRAWN' or e.status == 'Pending'} ? 'bg-warning text-dark' : 'bg-success'"
+                                      th:text="${e.status != null ? e.status : 'ENROLLED'}">ENROLLED</span>
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-light"
+                                   th:href="@{/enrollments/{id}(id=${e.id})}">Details</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${enrollments == null or #lists.isEmpty(enrollments)}">
+                            <td colspan="4" class="text-center text-secondary py-4">
+                                No courses enrolled yet for this student.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-2 border-top border-secondary"
+                     th:if="${totalPages != null and totalPages > 1}">
+                    <div class="text-secondary small">
+                        Page <strong class="text-light" th:text="${currentPage + 1}">1</strong>
+                        of <strong class="text-light" th:text="${totalPages}">1</strong>
+                        (<span th:text="${totalItems}">0</span> total)
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-light"
+                           th:classappend="${currentPage == 0} ? ' disabled'"
+                           th:href="@{/enrollments/student/{studentId}(studentId=${student.id}, page=${currentPage - 1}, size=${pageSize})}">
+                            Previous
+                        </a>
+                        <a class="btn btn-sm btn-outline-light"
+                           th:classappend="${currentPage + 1 >= totalPages} ? ' disabled'"
+                           th:href="@{/enrollments/student/{studentId}(studentId=${student.id}, page=${currentPage + 1}, size=${pageSize})}">
+                            Next
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
