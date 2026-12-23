@@ -2,7 +2,9 @@
 
 A Spring Boot and Thymeleaf web application for managing students, courses, and course enrollments. It features Spring Security authentication with self-registration, server-side search, status filtering, pagination, centralized exception handling, and structured logging.
 
-> **Status: Complete.** Authentication (login, logout, BCrypt self-registration, and seeded admin setup), logging, centralized exception handling, and the Courses and Students CRUD/search/filter/pagination modules are all in place and verified against MySQL.
+> **Status: Complete.** Authentication (login, logout, BCrypt self-registration, and seeded admin setup), logging, centralized exception handling, and the Courses and Students CRUD/search/filter/pagination modules are implemented and verified against MySQL.
+
+**Live Demo:** https://students-assembly.onrender.com
 
 ## Table of Contents
 
@@ -14,7 +16,6 @@ A Spring Boot and Thymeleaf web application for managing students, courses, and 
 - [Students Module Architecture](#students-module-architecture)
 - [Logging Configuration](#logging-configuration)
 - [Getting Started](#getting-started)
-- [Future Improvements](#future-improvements)
 
 ## How This Project Is Built
 
@@ -29,11 +30,12 @@ I treat tutorials and AI as learning aids. I read, run, and debug everything I c
 ## Project Status
 
 **Completed**
-- Project setup, shared dark-themed layout fragments (`fragments/layout.html`), and Spring Security integration (`Springconfig`)
-- **Authentication & Registration** end-to-end with MySQL persistence (`Users`, `UsersRepository`, `AuthController`, `DataInitializer`, `login.html`, `register.html`), featuring `BCryptPasswordEncoder` hashing, duplicate username checks, CSRF protection, and environment-based admin seeding
-- **Courses module** end-to-end with MySQL persistence (CRUD, search, status filtering, pagination, quick-jump by code, and templates)
-- **Students module** end-to-end with MySQL persistence (`Students`, `StudentDTO`, `StudentRepository`, `StudentService`, `StudentServiceImpl`, `StudentController`, and Thymeleaf templates `students.html`, `add-student.html`, `edit-student.html`, `view-student.html`) including keyword search, active/inactive status filtering, pagination, `registrationNumber`, and a 500-character `address` field
-- Centralized exception handling (`GlobalExceptionHandler`) and Logback logging (`logback-spring.xml`)
+
+- Project setup, shared dark-themed layout fragments (`fragments/layout.html`), and Spring Security integration (`Springconfig`).
+- **Authentication & Registration:** end-to-end implementation with MySQL persistence (`Users`, `UsersRepository`, `AuthController`, `DataInitializer`, `login.html`, `register.html`), featuring `BCryptPasswordEncoder` hashing, duplicate username checks, CSRF protection, and environment-based admin seeding.
+- **Courses module:** end-to-end implementation with MySQL persistence, including CRUD, search, status filtering, pagination, quick-jump by code, and templates.
+- **Students module:** end-to-end implementation with MySQL persistence (`Students`, `StudentDTO`, `StudentRepository`, `StudentService`, `StudentServiceImpl`, `StudentController`, and Thymeleaf templates), including keyword search, active/inactive status filtering, pagination, `registrationNumber`, and a 500-character `address` field.
+- Centralized exception handling (`GlobalExceptionHandler`) and Logback logging (`logback-spring.xml`).
 
 ## Tech Stack
 
@@ -41,8 +43,9 @@ I treat tutorials and AI as learning aids. I read, run, and debug everything I c
 | :--- | :--- |
 | **Backend** | Java, Spring Boot, Spring MVC, Spring Data JPA, Spring Security, Jakarta Bean Validation |
 | **Mapping & Utilities** | ModelMapper, SLF4J / Logback |
-| **Database** | MySQL |
+| **Database** | MySQL, TiDB Cloud (MySQL-compatible) |
 | **Frontend** | Thymeleaf, Bootstrap 5, Bootstrap Icons, custom dark-theme CSS/JS |
+| **Build Tool** | Maven |
 
 ## Authentication & Security Architecture
 
@@ -106,19 +109,115 @@ The **Students** module (`/students`) follows the same layered MVC design and pe
 | `POST` | `/students/delete/{id}` | Delete a student |
 
 **Views** (`src/main/resources/templates/`)
-- `fragments/layout.html`: shared head, sidebar, navbar, footer, and scripts
-- `login.html`, `register.html`: authentication and self-registration views
-- `courses.html`, `add-course.html`, `view-course.html`, `edit-course.html`: Courses views
-- `students.html`, `add-student.html`, `view-student.html`, `edit-student.html`: Students views
+
+- `fragments/layout.html`: shared head, sidebar, navbar, footer, and scripts.
+- `login.html`, `register.html`: authentication and self-registration views.
+- `courses.html`, `add-course.html`, `view-course.html`, `edit-course.html`: Courses views.
+- `students.html`, `add-student.html`, `view-student.html`, `edit-student.html`: Students views.
 
 ## Logging Configuration
 
-Logging is configured in `logback-spring.xml`: console output, daily rolling log files, and `DEBUG` level for the application package (`com.project1.StudentManagement`).
+Logging is configured in `logback-spring.xml`:
+
+- Console output.
+- Daily rolling log files.
+- `DEBUG` level for the application package (`com.project1.StudentManagement`).
 
 ## Getting Started
 
-1. **Configure the database.** Create a MySQL database and set your datasource properties in `src/main/resources/application.properties` (or `application.yml`). Keep real credentials out of version control.
-2. **Set the admin seed password environment variable.** Define `APP_SEED_ADMIN_PASSWORD` in your environment or IntelliJ Run Configuration so `DataInitializer` can create the initial admin user on first startup.
+### Prerequisites
 
-   ```bash
-   export APP_SEED_ADMIN_PASSWORD=your_secure_password
+- Java Development Kit (JDK) 27.
+- Git.
+- A MySQL-compatible database.
+- The Maven Wrapper included in the repository.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/subhamkar-codes/student-management-system.git
+cd student-management-system
+```
+
+### 2. Configure the Database
+
+Create a MySQL database and configure your datasource properties in:
+
+`src/main/resources/application.properties`
+
+Alternatively, configure a compatible TiDB Cloud database.
+
+Keep database credentials out of version control. Use environment variables or an appropriate local configuration for sensitive values.
+
+### 3. Configure the Admin Seed Password
+
+Define the `APP_SEED_ADMIN_PASSWORD` environment variable so `DataInitializer` can create the initial admin account during startup.
+
+**Linux / macOS:**
+
+```bash
+export APP_SEED_ADMIN_PASSWORD=your_secure_password
+```
+
+**Windows PowerShell:**
+
+```powershell
+$env:APP_SEED_ADMIN_PASSWORD="your_secure_password"
+```
+
+Replace the example value with a strong password.
+
+### 4. Build the Application
+
+**Linux / macOS:**
+
+```bash
+./mvnw clean package
+```
+
+**Windows:**
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+### 5. Run the Application
+
+**Linux / macOS:**
+
+```bash
+./mvnw spring-boot:run
+```
+
+**Windows:**
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Once the application starts, open:
+
+**http://localhost:8080**
+
+Log in using the seeded admin account or register a new account through the registration page.
+
+---
+
+## Deployment
+
+The application is deployed on Render and uses TiDB Cloud as its MySQL-compatible database.
+
+**Live Application:** https://students-assembly.onrender.com
+
+Deployment requires the appropriate database connection properties and the `APP_SEED_ADMIN_PASSWORD` environment variable to be configured in the hosting environment.
+
+---
+
+## Author
+
+**Subham Kar**
+
+- GitHub: https://github.com/subhamkar-codes
+- Portfolio: https://subhamkar-codes.github.io
+
+*Built with Java, Spring Boot, curiosity, and a lot of debugging.*
