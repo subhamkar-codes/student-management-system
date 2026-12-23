@@ -1,136 +1,301 @@
-# STUDENTS ASSEMBLY: Student Management System
+# 🎓 STUDENTS ASSEMBLY: Student Management System
 
-A Spring Boot and Thymeleaf web application for managing students, courses, and course enrollments. It features Spring Security authentication with self-registration, server-side search, status filtering, pagination, centralized exception handling, and structured logging.
-
-> **Status: Complete.** Authentication (login, logout, BCrypt self-registration, and seeded admin setup), logging, centralized exception handling, and the Courses and Students CRUD/search/filter/pagination modules are implemented and verified against MySQL.
+A Java Spring Boot web application for managing students, courses, and course enrollments. Built with Spring MVC, Spring Data JPA, Spring Security, Thymeleaf, and a MySQL-compatible database.
 
 **Live Demo:** https://students-assembly.onrender.com
 
-## Table of Contents
+**Repository:** https://github.com/subhamkar-codes/student-management-system
 
-- [How This Project Is Built](#how-this-project-is-built)
-- [Project Status](#project-status)
-- [Tech Stack](#tech-stack)
-- [Authentication & Security Architecture](#authentication--security-architecture)
-- [Courses Module Architecture](#courses-module-architecture)
-- [Students Module Architecture](#students-module-architecture)
-- [Logging Configuration](#logging-configuration)
-- [Getting Started](#getting-started)
+---
 
-## How This Project Is Built
+## 📌 Table of Contents
 
-This is a learning project, built with three sources of help:
+- [Project Overview](#-project-overview)
+- [Features](#-features)
+- [How This Project Was Built](#-how-this-project-was-built)
+- [Tech Stack](#-tech-stack)
+- [Project Architecture](#-project-architecture)
+- [Authentication and Security](#-authentication-and-security)
+- [Courses Module](#-courses-module)
+- [Students Module](#-students-module)
+- [Logging and Exception Handling](#-logging-and-exception-handling)
+- [Database Configuration](#-database-configuration)
+- [Getting Started](#-getting-started)
+- [Deployment](#-deployment)
+- [Future Improvements](#-future-improvements)
+- [Author](#-author)
 
-- **My own work:** writing, wiring, testing, debugging, and adapting the code to fit STUDENTS ASSEMBLY.
-- **YouTube tutorials:** following tutorials to learn core Spring Boot, Spring Data JPA, Spring Security, and Thymeleaf concepts and patterns.
-- **AI assistance:** using AI tools for code review, refactoring ideas, debugging help, template drafts, and documentation.
+---
 
-I treat tutorials and AI as learning aids. I read, run, and debug everything I commit, and the project is shaped by my own requirements and decisions.
+## 🚀 Project Overview
 
-## Project Status
+STUDENTS ASSEMBLY is a web-based Student Management System developed using Java and the Spring ecosystem.
+
+The application provides a centralized platform for managing student records and course information, with authentication, database persistence, search, filtering, and pagination.
+
+The project follows a layered architecture to separate controllers, services, repositories, entities, and DTOs.
+
+### Project Status
 
 **Completed**
 
-- Project setup, shared dark-themed layout fragments (`fragments/layout.html`), and Spring Security integration (`Springconfig`).
-- **Authentication & Registration:** end-to-end implementation with MySQL persistence (`Users`, `UsersRepository`, `AuthController`, `DataInitializer`, `login.html`, `register.html`), featuring `BCryptPasswordEncoder` hashing, duplicate username checks, CSRF protection, and environment-based admin seeding.
-- **Courses module:** end-to-end implementation with MySQL persistence, including CRUD, search, status filtering, pagination, quick-jump by code, and templates.
-- **Students module:** end-to-end implementation with MySQL persistence (`Students`, `StudentDTO`, `StudentRepository`, `StudentService`, `StudentServiceImpl`, `StudentController`, and Thymeleaf templates), including keyword search, active/inactive status filtering, pagination, `registrationNumber`, and a 500-character `address` field.
-- Centralized exception handling (`GlobalExceptionHandler`) and Logback logging (`logback-spring.xml`).
+Implemented functionality includes:
 
-## Tech Stack
+- Authentication with login and logout.
+- User self-registration.
+- BCrypt password hashing.
+- Initial administrator seeding.
+- Student management.
+- Course management.
+- Search and status filtering.
+- Pagination.
+- Centralized exception handling.
+- Structured application logging.
+- MySQL-compatible database integration.
+- Docker-based deployment on Render.
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Backend** | Java, Spring Boot, Spring MVC, Spring Data JPA, Spring Security, Jakarta Bean Validation |
-| **Mapping & Utilities** | ModelMapper, SLF4J / Logback |
-| **Database** | MySQL, TiDB Cloud (MySQL-compatible) |
-| **Frontend** | Thymeleaf, Bootstrap 5, Bootstrap Icons, custom dark-theme CSS/JS |
-| **Build Tool** | Maven |
+## ✨ Features
 
-## Authentication & Security Architecture
+### Authentication and Security
 
-Access control is managed via `Springconfig` (`SecurityFilterChain`) and `AuthController`.
+- Spring Security authentication.
+- User registration and login.
+- BCrypt password hashing.
+- Duplicate username validation.
+- CSRF protection.
+- Environment-based initial admin account seeding.
 
-| Component | Class / Template | Responsibility |
-| :--- | :--- | :--- |
-| **Entity & Repo** | `Users`, `UsersRepository` | Stores `id`, unique `username`, BCrypt-hashed `password`, and `active` status flag. |
-| **Security Config** | `Springconfig` | Permits public access to `/login`, `/register`, and static assets; protects all application routes behind form login and configures `BCryptPasswordEncoder`. |
-| **Startup Seeder** | `DataInitializer` | Seeds the initial admin account at startup using `APP_SEED_ADMIN_PASSWORD` without hardcoding credentials in source control. |
-| **Controller** | `AuthController` | Serves `/login` and `/register`, validates new user input, blocks duplicate usernames, encodes passwords, and persists active user accounts. |
-| **Views** | `login.html`, `register.html` | Dark-themed `STUDENTS ASSEMBLY` authentication pages with CSRF tokens and validation/status alerts. |
+### Student Management
 
-## Courses Module Architecture
+- Add, view, update, and delete student records.
+- Search students using keywords.
+- Filter students by active/inactive status.
+- Paginated student listings.
+- Registration number and email uniqueness validation.
+- Student profile and detail views.
 
-The **Courses** module (`/courses`) follows a layered MVC design.
+### Course Management
 
-| Layer | Class | Responsibility |
-| :--- | :--- | :--- |
-| **DTO** | `CourseDTO` | Carries `id`, `courseCode`, `courseName`, `duration`, `fee` (`BigDecimal`), `description`, and `active`, with validation constraints. |
-| **Repository** | `CourseRepository` | Spring Data JPA queries for keyword search (code and name), active/inactive filtering, pagination, and lookup by normalized `courseCode`. |
-| **Service** | `CourseService`, `CourseServiceImpl` | `@Transactional` business logic: trims and uppercases `courseCode`, blocks duplicate codes on create/update, resolves IDs by code, and logs with SLF4J. |
-| **Controller** | `CourseController` | Handles the routes listed below. |
-| **Errors** | `GlobalExceptionHandler` | Centralized error handling, redirect flows, and detailed logging. |
+- Create, view, update, and delete courses.
+- Search courses by name or course code.
+- Filter courses by active/inactive status.
+- Paginated course listings.
+- Duplicate course-code validation.
+- Quick course lookup using course codes.
 
-**Routes**
+### Application Infrastructure
 
-| Method | Path | Purpose |
-| :--- | :--- | :--- |
-| `GET` | `/courses` | List with search, status filter, and pagination |
-| `GET` | `/courses/new` | New course form |
-| `POST` | `/courses/save` | Create a course |
-| `GET` | `/courses/view/{id}` | Course details |
-| `GET` | `/courses/view/by-code` | Quick jump by course code |
-| `GET` | `/courses/edit/{id}` | Edit form |
-| `POST` | `/courses/update/{id}` | Update a course |
-| `POST` | `/courses/delete/{id}` | Delete a course |
+- Layered MVC architecture.
+- Spring Data JPA persistence.
+- DTO-based data transfer.
+- Transactional service layer.
+- Centralized exception handling.
+- SLF4J and Logback logging.
+- Responsive Thymeleaf interface.
 
-## Students Module Architecture
+## 🛠️ How This Project Was Built
 
-The **Students** module (`/students`) follows the same layered MVC design and persists to MySQL.
+This project combines independent development with guided learning.
 
-| Layer | Class | Responsibility |
-| :--- | :--- | :--- |
-| **Entity & DTO** | `Students`, `StudentDTO` | Stores `id`, `studentName`, `registrationNumber`, `email`, `phone`, `program`, `semester`, `address` (up to 500 chars), `active`, and `createdAt`, with bean validation on `StudentDTO`. |
-| **Repository** | `StudentRepository` | Spring Data JPA queries for keyword search, active/inactive filtering, pagination and uniqueness checks on `registrationNumber` and `email`. |
-| **Service** | `StudentService`, `StudentServiceImpl` | `@Transactional` business logic: normalizes `registrationNumber` (uppercase/trimmed) and `email` (lowercase/trimmed), blocks duplicates on create/update, maps via `ModelMapper`, and logs with SLF4J. |
-| **Controller** | `StudentController` | Handles list, create, detail view, edit, update, and delete routes with `@Valid`, `BindingResult`, and flash messages. |
+- **Independent development:** Implementing features, connecting application layers, testing, debugging, and adapting the application to its requirements.
+- **Tutorial-based learning:** Using YouTube tutorials to understand Spring Boot, Spring Data JPA, Spring Security, and Thymeleaf.
+- **AI-assisted development:** Using AI tools for debugging assistance, code reviews, refactoring suggestions, and documentation.
 
-**Routes**
+Tutorials and AI tools are learning resources. I read, run, debug, and work to understand the code I commit.
 
-| Method | Path | Purpose |
-| :--- | :--- | :--- |
-| `GET` | `/students` | List with search, status filter, and pagination |
-| `GET` | `/students/new` | New student form |
-| `POST` | `/students/save` | Create a student |
-| `GET` | `/students/view/{id}` | Student profile and details |
-| `GET` | `/students/view/by-reg` | Lookup student by registration number |
-| `GET` | `/students/edit/{id}` | Edit student form |
-| `POST` | `/students/update/{id}` | Update a student |
-| `POST` | `/students/delete/{id}` | Delete a student |
+## 💻 Tech Stack
 
-**Views** (`src/main/resources/templates/`)
+| Category | Technologies |
+|---|---|
+| Language | Java 27 |
+| Backend Framework | Spring Boot 4.1.2 |
+| Web Framework | Spring MVC |
+| Persistence | Spring Data JPA, Hibernate |
+| Security | Spring Security |
+| Validation | Jakarta Bean Validation |
+| Object Mapping | ModelMapper |
+| Logging | SLF4J, Logback |
+| Database | MySQL, TiDB Cloud |
+| Frontend | Thymeleaf, HTML, CSS, JavaScript |
+| UI Framework | Bootstrap 5, Bootstrap Icons |
+| Build Tool | Maven |
+| Deployment | Docker, Render |
 
-- `fragments/layout.html`: shared head, sidebar, navbar, footer, and scripts.
-- `login.html`, `register.html`: authentication and self-registration views.
-- `courses.html`, `add-course.html`, `view-course.html`, `edit-course.html`: Courses views.
-- `students.html`, `add-student.html`, `view-student.html`, `edit-student.html`: Students views.
+## 🏗️ Project Architecture
 
-## Logging Configuration
+The application follows a layered MVC architecture.
 
-Logging is configured in `logback-spring.xml`:
+| Layer | Responsibility |
+|---|---|
+| Controller | Handles HTTP requests and application navigation. |
+| Service | Contains business logic and transactional operations. |
+| Repository | Handles database operations using Spring Data JPA. |
+| Entity | Represents persistent database objects. |
+| DTO | Transfers validated application data between layers. |
+| View | Renders the user interface using Thymeleaf. |
+| Configuration | Handles application security and other configurations. |
 
-- Console output.
+This separation makes the application easier to maintain, test, and extend.
+
+## 🔐 Authentication and Security
+
+Authentication is implemented using Spring Security.
+
+| Component | Responsibility |
+|---|---|
+| `Springconfig` | Configures the `SecurityFilterChain`, route permissions, form login, and password encoder. |
+| `AuthController` | Handles login and registration endpoints. |
+| `Users` | Represents application user accounts. |
+| `UsersRepository` | Handles user persistence and username lookup. |
+| `DataInitializer` | Creates the initial administrator account using an environment variable. |
+| `BCryptPasswordEncoder` | Hashes passwords before persistence. |
+| `login.html` | Login interface. |
+| `register.html` | Registration interface. |
+
+Security features include:
+
+- BCrypt password hashing.
+- CSRF protection.
+- Duplicate username checks.
+- Protected application routes.
+- Environment-based administrator password configuration.
+
+## 📚 Courses Module
+
+The Courses module uses a layered architecture.
+
+| Component | Responsibility |
+|---|---|
+| `CourseDTO` | Carries course data and validation constraints. |
+| `CourseRepository` | Provides database queries, search, filtering, and pagination. |
+| `CourseService` | Defines course-related business operations. |
+| `CourseServiceImpl` | Implements transactional business logic. |
+| `CourseController` | Handles course-related HTTP requests. |
+| `GlobalExceptionHandler` | Handles application exceptions centrally. |
+
+### Course Routes
+
+| HTTP Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/courses` | List courses with search, filtering, and pagination. |
+| GET | `/courses/new` | Display the course creation form. |
+| POST | `/courses/save` | Create a course. |
+| GET | `/courses/view/{id}` | View course details. |
+| GET | `/courses/view/by-code` | Find a course by code. |
+| GET | `/courses/edit/{id}` | Display the edit form. |
+| POST | `/courses/update/{id}` | Update a course. |
+| POST | `/courses/delete/{id}` | Delete a course. |
+
+Course codes are normalized before processing, and duplicate course codes are prevented.
+
+## 👨‍🎓 Students Module
+
+The Students module follows the same layered MVC architecture.
+
+| Component | Responsibility |
+|---|---|
+| `Students` | Represents student database records. |
+| `StudentDTO` | Transfers and validates student data. |
+| `StudentRepository` | Handles persistence, search, filtering, and pagination. |
+| `StudentService` | Defines student-related business operations. |
+| `StudentServiceImpl` | Implements transactional business logic. |
+| `StudentController` | Handles student-related HTTP requests. |
+
+### Student Data
+
+Student records include:
+
+- Student name.
+- Registration number.
+- Email.
+- Phone number.
+- Program.
+- Semester.
+- Address.
+- Active status.
+- Creation timestamp.
+
+### Student Routes
+
+| HTTP Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/students` | List students with search, filtering, and pagination. |
+| GET | `/students/new` | Display the student creation form. |
+| POST | `/students/save` | Create a student. |
+| GET | `/students/view/{id}` | View student details. |
+| GET | `/students/view/by-reg` | Find a student by registration number. |
+| GET | `/students/edit/{id}` | Display the edit form. |
+| POST | `/students/update/{id}` | Update a student. |
+| POST | `/students/delete/{id}` | Delete a student. |
+
+Registration numbers and email addresses are normalized and checked for duplicates before persistence.
+
+## 🧾 Logging and Exception Handling
+
+### Logging
+
+Logging is configured using `logback-spring.xml`.
+
+- Console logging.
 - Daily rolling log files.
-- `DEBUG` level for the application package (`com.project1.StudentManagement`).
+- DEBUG-level logging for the application package `com.project1.StudentManagement`.
+- SLF4J integration across application components.
 
-## Getting Started
+### Exception Handling
+
+`GlobalExceptionHandler` centralizes application exception handling, helping maintain consistent error handling and user-facing feedback.
+
+## 🗄️ Database Configuration
+
+The application uses a MySQL-compatible relational database.
+
+### Local Development
+
+Local development uses MySQL with the database:
+
+`student_mgmt_db`
+
+The local datasource configuration is maintained in:
+
+`src/main/resources/application.properties`
+
+Example:
+
+```properties
+spring.application.name=StudentManagement
+
+spring.datasource.url=jdbc:mysql://localhost:3306/student_mgmt_db?serverTimezone=UTC
+spring.datasource.username=root
+spring.datasource.password=YourNewStrongPassword
+
+spring.jpa.hibernate.ddl-auto=update
+```
+
+Replace the example credentials with your own local database credentials.
+
+### Production Database
+
+The deployed application uses **TiDB Cloud**, a MySQL-compatible cloud database.
+
+Production database configuration is supplied through environment variables rather than committing production credentials to the repository.
+
+| Environment Variable | Purpose |
+|---|---|
+| `SPRING_DATASOURCE_URL` | Production database connection URL. |
+| `SPRING_DATASOURCE_USERNAME` | Database username. |
+| `SPRING_DATASOURCE_PASSWORD` | Database password. |
+| `APP_SEED_ADMIN_PASSWORD` | Initial administrator password. |
+
+Keep all production credentials private.
+
+## ⚙️ Getting Started
 
 ### Prerequisites
 
-- Java Development Kit (JDK) 27.
+- JDK 27.
 - Git.
-- A MySQL-compatible database.
-- The Maven Wrapper included in the repository.
+- MySQL Server.
+- Maven Wrapper (included in the repository).
 
 ### 1. Clone the Repository
 
@@ -139,25 +304,25 @@ git clone https://github.com/subhamkar-codes/student-management-system.git
 cd student-management-system
 ```
 
-### 2. Configure the Database
+### 2. Create the Database
 
-Create a MySQL database and configure your datasource properties in:
+Create a local MySQL database:
+
+```sql
+CREATE DATABASE student_mgmt_db;
+```
+
+### 3. Configure Database Credentials
+
+Open:
 
 `src/main/resources/application.properties`
 
-Alternatively, configure a compatible TiDB Cloud database.
+Configure your local MySQL username and password.
 
-Keep database credentials out of version control. Use environment variables or an appropriate local configuration for sensitive values.
+### 4. Configure the Admin Password
 
-### 3. Configure the Admin Seed Password
-
-Define the `APP_SEED_ADMIN_PASSWORD` environment variable so `DataInitializer` can create the initial admin account during startup.
-
-**Linux / macOS:**
-
-```bash
-export APP_SEED_ADMIN_PASSWORD=your_secure_password
-```
+Set the `APP_SEED_ADMIN_PASSWORD` environment variable.
 
 **Windows PowerShell:**
 
@@ -165,15 +330,13 @@ export APP_SEED_ADMIN_PASSWORD=your_secure_password
 $env:APP_SEED_ADMIN_PASSWORD="your_secure_password"
 ```
 
-Replace the example value with a strong password.
-
-### 4. Build the Application
-
 **Linux / macOS:**
 
 ```bash
-./mvnw clean package
+export APP_SEED_ADMIN_PASSWORD=your_secure_password
 ```
+
+### 5. Build the Application
 
 **Windows:**
 
@@ -181,13 +344,13 @@ Replace the example value with a strong password.
 .\mvnw.cmd clean package
 ```
 
-### 5. Run the Application
-
 **Linux / macOS:**
 
 ```bash
-./mvnw spring-boot:run
+./mvnw clean package
 ```
+
+### 6. Run the Application
 
 **Windows:**
 
@@ -195,29 +358,66 @@ Replace the example value with a strong password.
 .\mvnw.cmd spring-boot:run
 ```
 
+**Linux / macOS:**
+
+```bash
+./mvnw spring-boot:run
+```
+
 Once the application starts, open:
 
 **http://localhost:8080**
 
-Log in using the seeded admin account or register a new account through the registration page.
+You can log in using the seeded administrator account or register a new user.
 
----
+## ☁️ Deployment
 
-## Deployment
+STUDENTS ASSEMBLY is deployed using **Render** with a Dockerfile-based deployment.
 
-The application is deployed on Render and uses TiDB Cloud as its MySQL-compatible database.
+### Production Architecture
+
+| Component | Technology |
+|---|---|
+| Source Code | GitHub |
+| Application Hosting | Render |
+| Containerization | Docker |
+| Database Hosting | TiDB Cloud |
+| Backend | Java and Spring Boot |
+
+### Deployment Configuration
+
+The production deployment uses:
+
+- A Dockerfile maintained in the repository.
+- Render for application hosting.
+- TiDB Cloud for database persistence.
+- Environment variables for database credentials.
+- `APP_SEED_ADMIN_PASSWORD` for initial administrator seeding.
+
+The Docker configuration exposes port `8080` by default and uses Render's provided `PORT` environment variable when deployed.
 
 **Live Application:** https://students-assembly.onrender.com
 
-Deployment requires the appropriate database connection properties and the `APP_SEED_ADMIN_PASSWORD` environment variable to be configured in the hosting environment.
+## 🔮 Future Improvements
 
----
+Potential areas for further development:
 
-## Author
+- Role-based access control with additional user roles.
+- Enrollment management enhancements.
+- REST API development.
+- Automated testing.
+- Improved reporting and analytics.
+- Additional administrative features.
+
+## 👨‍💻 Author
 
 **Subham Kar**
 
-- GitHub: https://github.com/subhamkar-codes
-- Portfolio: https://subhamkar-codes.github.io
+BCA Student | Java Backend Development | Spring Boot | DSA | SQL
 
-*Built with Java, Spring Boot, curiosity, and a lot of debugging.*
+- **GitHub:** https://github.com/subhamkar-codes
+- **Portfolio:** https://subhamkar-codes.github.io
+
+---
+
+*Built with Java, Spring Boot, curiosity, and plenty of debugging.*
